@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { LoaderCircle, Send } from 'lucide-react';
 import { mailto } from '../data/socialLinks';
 import { sendContactMessage } from '../services/contactService';
+import { playChime } from '../audio/sound';
 
 const EMPTY = { name: '', email: '', message: '' };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -20,8 +20,8 @@ function validate(values) {
 }
 
 const FIELDS = [
-  { name: 'name', label: 'CALLER IDENTIFIER (NAME)', type: 'text', placeholder: 'e.g. Alex Vance', autoComplete: 'name' },
-  { name: 'email', label: 'RETURN FREQUENCY (EMAIL)', type: 'email', placeholder: 'name@domain.com', autoComplete: 'email' },
+  { name: 'name', label: 'Your Name', type: 'text', placeholder: 'e.g. Alex Vance', autoComplete: 'name' },
+  { name: 'email', label: 'Your Email', type: 'email', placeholder: 'name@domain.com', autoComplete: 'email' },
 ];
 
 export default function ContactForm() {
@@ -56,12 +56,12 @@ export default function ContactForm() {
     if (Object.keys(nextErrors).length > 0) {
       const firstInvalid = formRef.current?.querySelector(`[name="${Object.keys(nextErrors)[0]}"]`);
       firstInvalid?.focus();
-      setStatus({ state: 'error', message: '✕ PACKET REJECTED. Fix the highlighted fields and try again.' });
+      setStatus({ state: 'error', message: 'Please fix the highlighted fields and try again.' });
       return;
     }
 
     submitting.current = true;
-    setStatus({ state: 'submitting', message: 'TRANSMITTING…' });
+    setStatus({ state: 'submitting', message: 'Sending…' });
     try {
       const payload = {
         name: values.name.trim(),
@@ -70,6 +70,7 @@ export default function ContactForm() {
       };
       const result = await sendContactMessage(payload);
       setStatus({ state: 'success', message: result.message });
+      playChime();
       if (result.delivered) {
         setValues(EMPTY);
         setTouched({});
@@ -77,7 +78,7 @@ export default function ContactForm() {
     } catch {
       setStatus({
         state: 'error',
-        message: '✕ TRANSMISSION FAILED. Please try again, or use the email link below.',
+        message: 'Sending failed. Please try again, or use the email link below.',
       });
     } finally {
       submitting.current = false;
@@ -88,80 +89,68 @@ export default function ContactForm() {
   const showError = (name) => touched[name] && errors[name];
 
   return (
-    <div className="dispatch">
-      <div className="dispatch__head">
-        <span className="dispatch__dot anim-ping" aria-hidden="true" />
-        <h3>DISPATCH CONSOLE // QUICK MESSAGE</h3>
+    <form ref={formRef} className="mc-form" onSubmit={handleSubmit} noValidate>
+      <div className="mc-form__row">
+        {FIELDS.map((field) => (
+          <div key={field.name} className="field">
+            <label htmlFor={`contact-${field.name}`}>{field.label}</label>
+            <input
+              id={`contact-${field.name}`}
+              name={field.name}
+              type={field.type}
+              placeholder={field.placeholder}
+              autoComplete={field.autoComplete}
+              value={values[field.name]}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              required
+              aria-invalid={Boolean(showError(field.name))}
+              aria-describedby={showError(field.name) ? `contact-${field.name}-error` : undefined}
+            />
+            {showError(field.name) && (
+              <p id={`contact-${field.name}-error`} className="field__error">
+                {errors[field.name]}
+              </p>
+            )}
+          </div>
+        ))}
       </div>
 
-      <form ref={formRef} className="dispatch__form" onSubmit={handleSubmit} noValidate>
-        <div className="dispatch__row">
-          {FIELDS.map((field) => (
-            <div key={field.name} className="field">
-              <label htmlFor={`contact-${field.name}`}>{field.label}</label>
-              <input
-                id={`contact-${field.name}`}
-                name={field.name}
-                type={field.type}
-                placeholder={field.placeholder}
-                autoComplete={field.autoComplete}
-                value={values[field.name]}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                required
-                aria-invalid={Boolean(showError(field.name))}
-                aria-describedby={showError(field.name) ? `contact-${field.name}-error` : undefined}
-              />
-              {showError(field.name) && (
-                <p id={`contact-${field.name}-error`} className="field__error">
-                  {errors[field.name]}
-                </p>
-              )}
-            </div>
-          ))}
-        </div>
+      <div className="field">
+        <label htmlFor="contact-message">Message</label>
+        <textarea
+          id="contact-message"
+          name="message"
+          rows={4}
+          placeholder="Tell me about your project or idea..."
+          value={values.message}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          required
+          aria-invalid={Boolean(showError('message'))}
+          aria-describedby={showError('message') ? 'contact-message-error' : undefined}
+        />
+        {showError('message') && (
+          <p id="contact-message-error" className="field__error">
+            {errors.message}
+          </p>
+        )}
+      </div>
 
-        <div className="field">
-          <label htmlFor="contact-message">PROJECT MISSION DETAILS</label>
-          <textarea
-            id="contact-message"
-            name="message"
-            rows={4}
-            placeholder="Describe the mission, backend scope, or collaboration idea..."
-            value={values.message}
-            onChange={handleChange}
-            onBlur={handleBlur}
-            required
-            aria-invalid={Boolean(showError('message'))}
-            aria-describedby={showError('message') ? 'contact-message-error' : undefined}
-          />
-          {showError('message') && (
-            <p id="contact-message-error" className="field__error">
-              {errors.message}
-            </p>
-          )}
-        </div>
+      <div className="btn-row">
+        <button type="submit" className="mc-btn mc-btn--wide" disabled={isSubmitting} aria-busy={isSubmitting}>
+          {isSubmitting ? 'Sending…' : 'Send Message'}
+        </button>
+        <a className="mc-link" href={mailto()}>
+          or open your email app →
+        </a>
+      </div>
 
-        <div className="dispatch__actions">
-          <button type="submit" className="btn btn--red btn--form" disabled={isSubmitting} aria-busy={isSubmitting}>
-            {isSubmitting ? (
-              <LoaderCircle size={18} className="spin" aria-hidden="true" />
-            ) : (
-              <Send size={18} aria-hidden="true" />
-            )}
-            <span>{isSubmitting ? 'TRANSMITTING…' : 'TRANSMIT PACKET'}</span>
-          </button>
-          <a className="dispatch__alt" href={mailto()}>
-            OR OPEN DEFAULT EMAIL CLIENT →
-          </a>
-        </div>
-
-        <div className="dispatch__status" role="status" aria-live="polite">
-          {status.state === 'success' || status.state === 'error' ? (
-            <p className={`status-msg status-msg--${status.state}`}>{status.message}</p>
-          ) : null}
-        </div>
-      </form>
-    </div>
+      <div role="status" aria-live="polite">
+        {status.state === 'success' || status.state === 'error' ? (
+          <p className={`status-msg status-msg--${status.state}`}>{status.message}</p>
+        ) : null}
+      </div>
+    </form>
   );
 }

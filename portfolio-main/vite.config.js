@@ -2,7 +2,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // Routes that should appear in sitemap.xml. Keep in sync with src/App.jsx.
-const SITE_ROUTES = ['/', '/projects', '/achievements'];
+const SITE_ROUTES = ['/'];
 
 /**
  * Resolves the public site URL used for canonical links, Open Graph tags,

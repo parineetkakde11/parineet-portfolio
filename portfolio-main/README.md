@@ -1,6 +1,7 @@
 # Parineet Kakde — Portfolio (React + Vite)
 
-React conversion of the Retro Arcade / Neo-Brutalist design in `design-reference/code.html`.
+Minecraft-inspired portfolio. A full-screen scene (`public/images/background.webp`) sits behind the
+page and slowly zooms and pans as you scroll. Item icons are pixel art drawn in code.
 
 ## Run
 
@@ -12,14 +13,20 @@ npm run preview  # serve dist/ locally
 npm run lint
 ```
 
-## Routes
+## Structure
 
-| Route           | Content                                                            |
-| --------------- | ------------------------------------------------------------------ |
-| `/`             | Hero, Player Profile (About), stage-select links                   |
-| `/projects`     | Featured AI Voice Sales system, project cards, Technical Arsenal   |
-| `/achievements` | Trophy Room, status, certificates (auto), contact + form           |
-| anything else   | 404 "Game Over" page                                               |
+| Path                        | What it is                                                         |
+| --------------------------- | ------------------------------------------------------------------ |
+| `/`                         | Single page: Spawn, About, Projects, Skills, Achievements, Contact |
+| `/projects`, `/achievements`| Redirect to `/#projects` and `/#achievements`                      |
+| anything else               | 404 "You Died!" screen                                             |
+| `src/components/SceneBackground.jsx` | Background image and its scroll zoom/pan                |
+| `src/sections/`             | One component per page section                                     |
+| `src/components/Hud.jsx`    | Hotbar navigation (keys 1–6) and help dialog                       |
+| `src/styles/minecraft.css`  | All styles                                                         |
+
+To change the background, replace `public/images/background.webp`.
+Sections and hotbar slots are listed in `src/data/navigation.js`.
 
 ## Where to edit content
 

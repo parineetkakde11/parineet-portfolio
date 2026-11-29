@@ -1,12 +1,5 @@
 // Content for the Home page hero and the Player Profile (About) section.
 
-export const heroChips = [
-  'PYTHON • FASTAPI',
-  'AI VOICE PIPELINES',
-  'REST • WEBHOOKS',
-  "B.TECH CSE '28 • DYPSST PUNE",
-];
-
 export const bio = [
   'I am a Computer Science Engineering undergraduate specializing in backend architecture and AI-driven autonomous systems. I build fault-tolerant backend infrastructures with Python and FastAPI, engineer clean database schemas, and create automated real-world workflows that go well beyond static demonstrations.',
   'From developing an intelligent outbound AI voice calling sales pipeline with real-time webhooks to designing full-stack logistics platforms and high-speed Android tooling, I treat software engineering as an exacting craft.',

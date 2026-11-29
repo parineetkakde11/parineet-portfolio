@@ -42,17 +42,17 @@ function sendViaMailto({ name, email, message }) {
 export async function sendContactMessage(payload) {
   if (PROVIDER === 'formspree' && FORMSPREE_ENDPOINT) {
     await postJson(FORMSPREE_ENDPOINT, payload);
-    return { delivered: true, message: '✓ PACKET DELIVERED! Your message was sent — expect a reply soon.' };
+    return { delivered: true, message: 'Message sent! Expect a reply soon.' };
   }
 
   if (PROVIDER === 'api' && CONTACT_API_URL) {
     await postJson(CONTACT_API_URL, payload);
-    return { delivered: true, message: '✓ PACKET DELIVERED! Your message was sent — expect a reply soon.' };
+    return { delivered: true, message: 'Message sent! Expect a reply soon.' };
   }
 
   sendViaMailto(payload);
   return {
     delivered: false,
-    message: `✓ PACKET BUFFERED! Your email app should open with the message pre-filled — press send there. Nothing opened? Email ${EMAIL} directly.`,
+    message: `Your email app should open with the message pre-filled — press send there. Nothing opened? Email ${EMAIL} directly.`,
   };
 }
